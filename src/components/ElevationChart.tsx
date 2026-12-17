@@ -67,9 +67,9 @@ export function ElevationChart({
 
   const activePoint = hoverIdx !== null ? chartData.coords[hoverIdx] : null;
 
-  const handleMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const relX = ((e.clientX - rect.left) / rect.width) * chartData.width;
+  const updateHoverFromClientX = (clientX: number, svgEl: SVGSVGElement) => {
+    const rect = svgEl.getBoundingClientRect();
+    const relX = ((clientX - rect.left) / rect.width) * chartData.width;
     let nearest = 0;
     let bestDiff = Infinity;
     for (let i = 0; i < chartData.coords.length; i++) {
@@ -81,6 +81,16 @@ export function ElevationChart({
     }
     setHoverIdx(nearest);
     onHoverPoint?.(chartData.coords[nearest].point);
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
+    updateHoverFromClientX(e.clientX, e.currentTarget);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<SVGSVGElement>) => {
+    if (e.touches.length > 0) {
+      updateHoverFromClientX(e.touches[0].clientX, e.currentTarget);
+    }
   };
 
   const handleMouseLeave = () => {
@@ -108,9 +118,12 @@ export function ElevationChart({
 
       <svg
         viewBox={`0 0 ${chartData.width} ${chartData.height}`}
-        className="w-full h-[96px] overflow-visible cursor-crosshair select-none"
+        className="w-full h-[96px] overflow-visible cursor-crosshair select-none touch-none"
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
+        onTouchStart={handleTouchMove}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleMouseLeave}
       >
         <defs>
           <linearGradient id="elevGrad" x1="0" y1="0" x2="0" y2="1">

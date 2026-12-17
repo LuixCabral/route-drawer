@@ -293,13 +293,13 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
 
         if (isFirst) {
           el.className =
-            'w-5 h-5 rounded-full bg-emerald-500 border-[3px] border-white shadow-md cursor-grab active:cursor-grabbing flex items-center justify-center';
+            'w-6 h-6 sm:w-5 sm:h-5 rounded-full bg-emerald-500 border-[3px] border-white shadow-md cursor-grab active:cursor-grabbing flex items-center justify-center';
         } else if (isLast) {
           el.className =
-            'w-5 h-5 rounded-full bg-neutral-900 border-[3px] border-white shadow-md cursor-grab active:cursor-grabbing flex items-center justify-center';
+            'w-6 h-6 sm:w-5 sm:h-5 rounded-full bg-neutral-900 border-[3px] border-white shadow-md cursor-grab active:cursor-grabbing flex items-center justify-center';
         } else {
           el.className =
-            'w-3.5 h-3.5 rounded-full bg-white border-[3px] border-[#FC4C02] shadow-sm cursor-grab active:cursor-grabbing hover:scale-125 transition-transform';
+            'w-4 h-4 sm:w-3.5 sm:h-3.5 rounded-full bg-white border-[3px] border-[#FC4C02] shadow-sm cursor-grab active:cursor-grabbing hover:scale-125 transition-transform';
         }
 
         el.addEventListener('contextmenu', (ev) => {
@@ -410,7 +410,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
       trail: { label: 'Trail', icon: <Mountain className="w-4 h-4" /> },
     };
 
-    const leftOffsetClass = sidebarOpen ? 'left-[388px]' : 'left-4';
+    const desktopLeftOffset = sidebarOpen ? 'md:left-[388px]' : 'md:left-4';
 
     return (
       <div className="relative flex-1 w-full h-full bg-neutral-100 overflow-hidden">
@@ -421,7 +421,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
         {(!token || mapError) && (
           <div
             className={`absolute inset-0 z-25 bg-neutral-900/45 backdrop-blur-[2px] flex items-center justify-center p-4 transition-all duration-200 ${
-              sidebarOpen ? 'lg:pl-[388px]' : ''
+              sidebarOpen ? 'md:pl-[388px]' : ''
             }`}
           >
             <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 text-center border border-neutral-200">
@@ -445,22 +445,22 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
           </div>
         )}
 
-        {/* Top Floating Pill Bar (Strava style) */}
+        {/* Top Floating Pill Bar (Strava style, scrollable on mobile) */}
         <div
-          className={`absolute top-4 ${leftOffsetClass} right-4 z-10 flex flex-wrap items-center gap-2 pointer-events-none transition-all duration-200`}
+          className={`absolute top-3 left-3 right-3 md:top-4 ${desktopLeftOffset} md:right-4 z-10 flex items-center gap-1.5 sm:gap-2 overflow-x-auto md:overflow-visible md:flex-wrap no-scrollbar pb-1 md:pb-0 pointer-events-auto md:pointer-events-none transition-all duration-200`}
         >
           {/* Sport Dropdown Pill */}
-          <div className="relative pointer-events-auto">
+          <div className="relative pointer-events-auto shrink-0">
             <button
               onClick={() => setSportMenuOpen((v) => !v)}
-              className="h-9 px-3.5 rounded-full bg-white hover:bg-neutral-50 border border-neutral-200/90 shadow-sm text-xs font-semibold text-neutral-800 flex items-center gap-2 cursor-pointer"
+              className="h-9 px-3 sm:px-3.5 rounded-full bg-white hover:bg-neutral-50 border border-neutral-200/90 shadow-sm text-xs font-semibold text-neutral-800 flex items-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap"
             >
               <span className="text-[#FC4C02]">{sportConfig[sport].icon}</span>
               <span>{sportConfig[sport].label}</span>
               <span className="text-neutral-400 text-[10px]">▼</span>
             </button>
             {sportMenuOpen && (
-              <div className="absolute top-11 left-0 w-40 bg-white rounded-xl shadow-lg border border-neutral-200 py-1.5 z-30">
+              <div className="fixed sm:absolute top-26 sm:top-11 left-3 sm:left-0 w-40 bg-white rounded-xl shadow-lg border border-neutral-200 py-1.5 z-40">
                 {(Object.keys(sportConfig) as SportType[]).map((key) => (
                   <button
                     key={key}
@@ -483,10 +483,10 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
           </div>
 
           {/* Routing Mode Toggle Pill */}
-          <div className="pointer-events-auto bg-white rounded-full border border-neutral-200/90 shadow-sm p-0.5 flex items-center">
+          <div className="pointer-events-auto shrink-0 bg-white rounded-full border border-neutral-200/90 shadow-sm p-0.5 flex items-center">
             <button
               onClick={() => onRoutingModeChange('manual')}
-              className={`h-8 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+              className={`h-8 px-2.5 sm:px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                 routingMode === 'manual'
                   ? 'bg-[#FFF1EB] text-[#FC4C02] border border-[#FC4C02]/30'
                   : 'text-neutral-600 hover:text-neutral-900'
@@ -499,7 +499,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
             <button
               type="button"
               disabled
-              className="h-8 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 text-neutral-400 bg-neutral-50 cursor-not-allowed select-none"
+              className="hidden sm:flex h-8 px-3 rounded-full text-xs font-semibold items-center gap-1.5 text-neutral-400 bg-neutral-50 cursor-not-allowed select-none whitespace-nowrap"
               title="Seguir Ruas temporariamente bloqueado — em breve"
             >
               <Lock className="w-3 h-3" />
@@ -511,21 +511,21 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
           </div>
 
           {/* Route Editing Actions */}
-          <div className="pointer-events-auto flex items-center gap-1.5 ml-auto">
+          <div className="pointer-events-auto shrink-0 flex items-center gap-1.5 md:ml-auto">
             <button
               onClick={onUndo}
               disabled={waypoints.length === 0}
-              className="h-9 px-3 rounded-full bg-white hover:bg-neutral-50 disabled:opacity-45 border border-neutral-200/90 shadow-sm text-xs font-semibold text-neutral-700 flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
+              className="h-9 px-2.5 sm:px-3 rounded-full bg-white hover:bg-neutral-50 disabled:opacity-45 border border-neutral-200/90 shadow-sm text-xs font-semibold text-neutral-700 flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
               title="Desfazer último ponto"
             >
               <Undo2 className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Desfazer</span>
+              <span>Desfazer</span>
             </button>
 
             <button
               onClick={onCloseLoop}
               disabled={waypoints.length < 2}
-              className="h-9 px-3 rounded-full bg-white hover:bg-neutral-50 disabled:opacity-45 border border-neutral-200/90 shadow-sm text-xs font-semibold text-neutral-700 flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
+              className="h-9 px-2.5 sm:px-3 rounded-full bg-white hover:bg-neutral-50 disabled:opacity-45 border border-neutral-200/90 shadow-sm text-xs font-semibold text-neutral-700 flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
               title="Fechar circuito voltando ao ponto inicial"
             >
               <Repeat className="w-3.5 h-3.5" />
@@ -535,7 +535,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
             <button
               onClick={onReverse}
               disabled={waypoints.length < 2}
-              className="h-9 px-3 rounded-full bg-white hover:bg-neutral-50 disabled:opacity-45 border border-neutral-200/90 shadow-sm text-xs font-semibold text-neutral-700 flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
+              className="h-9 px-2.5 sm:px-3 rounded-full bg-white hover:bg-neutral-50 disabled:opacity-45 border border-neutral-200/90 shadow-sm text-xs font-semibold text-neutral-700 flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
               title="Inverter direção do percurso"
             >
               <ArrowLeftRight className="w-3.5 h-3.5" />
@@ -545,7 +545,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
             <button
               onClick={onClear}
               disabled={waypoints.length === 0}
-              className="h-9 px-3 rounded-full bg-white hover:bg-red-50 hover:text-red-600 hover:border-red-200 disabled:opacity-45 border border-neutral-200/90 shadow-sm text-xs font-semibold text-neutral-700 flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
+              className="h-9 px-2.5 sm:px-3 rounded-full bg-white hover:bg-red-50 hover:text-red-600 hover:border-red-200 disabled:opacity-45 border border-neutral-200/90 shadow-sm text-xs font-semibold text-neutral-700 flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
               title="Limpar todo o percurso"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -554,9 +554,9 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
           </div>
         </div>
 
-        {/* Left Floating Map Navigation Controls (Strava style) */}
+        {/* Floating Map Navigation Controls (right side on mobile, left side on desktop) */}
         <div
-          className={`absolute top-20 ${leftOffsetClass} z-10 flex flex-col gap-2 transition-all duration-200`}
+          className={`absolute top-16 right-3 md:top-20 md:right-auto ${desktopLeftOffset} z-10 flex flex-col gap-2 transition-all duration-200`}
         >
           <div className="bg-white rounded-full shadow-md border border-neutral-200/90 flex flex-col overflow-hidden w-9">
             <button
@@ -595,9 +595,9 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
           </div>
         </div>
 
-        {/* Bottom-Left Floating Layers + 3D Toggle (Strava style) */}
+        {/* Bottom-Left Floating Layers + 3D Toggle (raised above bottom sheet on mobile) */}
         <div
-          className={`absolute bottom-12 ${leftOffsetClass} z-10 flex flex-col gap-2 transition-all duration-200`}
+          className={`absolute bottom-[126px] left-3 md:bottom-12 ${desktopLeftOffset} z-10 flex flex-col gap-2 transition-all duration-200`}
         >
           <div className="relative">
             <button
@@ -645,9 +645,9 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
 
         {/* Subtle drawing helper toast when canvas is empty */}
         {token && !mapError && waypoints.length === 0 && (
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 pointer-events-none">
-            <div className="bg-neutral-900/85 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg backdrop-blur-xs">
-              Clique em qualquer ponto do mapa para começar a desenhar seu percurso
+          <div className="absolute bottom-[98px] md:bottom-6 left-1/2 -translate-x-1/2 z-10 pointer-events-none w-max max-w-[calc(100vw-2rem)]">
+            <div className="bg-neutral-900/85 text-white text-[11px] sm:text-xs font-medium px-3.5 sm:px-4 py-2 rounded-full shadow-lg backdrop-blur-xs text-center">
+              Toque no mapa para começar a desenhar seu percurso
             </div>
           </div>
         )}

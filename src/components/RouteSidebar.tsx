@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Clock,
   Download,
   Gauge,
@@ -100,18 +102,39 @@ export function RouteSidebar({
   const minPace = sport === 'ride' ? 90 : 180;
   const maxPace = sport === 'ride' ? 360 : 900;
 
+  const [mobileExpanded, setMobileExpanded] = useState(false);
+
+  const handleSelectLocationInternal = (feat: GeocodingFeature) => {
+    onSelectLocation(feat);
+    setQuery(feat.text);
+    setDropdownOpen(false);
+    setMobileExpanded(false);
+  };
+
   return (
     <>
-      {/* Floating Strava-style Sidebar Card */}
+      {/* Mobile Backdrop when Bottom Sheet is expanded */}
+      {mobileExpanded && (
+        <div
+          onClick={() => setMobileExpanded(false)}
+          className="md:hidden fixed inset-0 z-20 bg-neutral-900/35 backdrop-blur-[1px]"
+        />
+      )}
+
+      {/* Desktop: Floating Left Card | Mobile: Expandable Bottom Sheet */}
       <aside
-        className={`absolute top-4 left-4 bottom-4 z-20 w-[356px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-neutral-200/80 flex flex-col transition-transform duration-200 ${
-          isOpen ? 'translate-x-0' : '-translate-x-[380px]'
-        }`}
+        className={`
+          fixed md:absolute z-20 bg-white border border-neutral-200/80 flex flex-col transition-all duration-250
+          left-0 right-0 bottom-0 rounded-t-2xl shadow-[0_-8px_30px_rgba(0,0,0,0.14)]
+          ${mobileExpanded ? 'max-h-[82dvh]' : 'max-h-[82px]'}
+          md:max-h-none md:top-4 md:left-4 md:bottom-4 md:right-auto md:w-[356px] md:rounded-2xl md:shadow-[0_8px_30px_rgba(0,0,0,0.12)]
+          ${isOpen ? 'md:translate-x-0' : 'md:-translate-x-[380px]'}
+        `}
       >
-        {/* Collapse Toggle Tab (right edge of card, matching Strava screenshot) */}
+        {/* Desktop Collapse Toggle Tab (right edge of card, matching Strava screenshot) */}
         <button
           onClick={onToggleOpen}
-          className="absolute top-1/2 -right-5 -translate-y-1/2 w-5 h-12 bg-white hover:bg-neutral-50 border border-l-0 border-neutral-200 rounded-r-lg shadow-md flex items-center justify-center text-neutral-600 cursor-pointer"
+          className="hidden md:flex absolute top-1/2 -right-5 -translate-y-1/2 w-5 h-12 bg-white hover:bg-neutral-50 border border-l-0 border-neutral-200 rounded-r-lg shadow-md items-center justify-center text-neutral-600 cursor-pointer"
           title={isOpen ? 'Recolher painel' : 'Expandir painel'}
         >
           {isOpen ? (
@@ -121,8 +144,61 @@ export function RouteSidebar({
           )}
         </button>
 
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        {/* Mobile Bottom Sheet Handle & Compact Live Metrics Bar */}
+        <button
+          type="button"
+          onClick={() => setMobileExpanded((v) => !v)}
+          className="md:hidden w-full px-4 pt-2 pb-3 flex flex-col items-center gap-2 shrink-0 cursor-pointer text-left"
+          aria-expanded={mobileExpanded}
+        >
+          <span className="w-10 h-1 rounded-full bg-neutral-300" />
+          <div className="w-full flex items-center justify-between gap-2">
+            <div className="flex items-center gap-4">
+              <div>
+                <span className="block text-[9px] font-bold uppercase tracking-wider text-neutral-400">
+                  Distância
+                </span>
+                <span className="text-base font-extrabold text-[#FC4C02] tabular-nums">
+                  {formatDistance(metrics.distanceKm)} km
+                </span>
+              </div>
+              <div className="h-6 w-px bg-neutral-200" />
+              <div>
+                <span className="block text-[9px] font-bold uppercase tracking-wider text-neutral-400">
+                  Tempo
+                </span>
+                <span className="text-base font-bold text-neutral-900 tabular-nums">
+                  {formatDuration(metrics.durationSeconds)}
+                </span>
+              </div>
+              <div className="h-6 w-px bg-neutral-200" />
+              <div>
+                <span className="block text-[9px] font-bold uppercase tracking-wider text-neutral-400">
+                  Pace
+                </span>
+                <span className="text-sm font-bold text-neutral-800 tabular-nums">
+                  {formatPace(paceSecPerKm)}/km
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-neutral-100 text-neutral-700 text-[11px] font-semibold shrink-0">
+              <span>{mobileExpanded ? 'Mapa' : 'Detalhes'}</span>
+              {mobileExpanded ? (
+                <ChevronDown className="w-3.5 h-3.5" />
+              ) : (
+                <ChevronUp className="w-3.5 h-3.5" />
+              )}
+            </div>
+          </div>
+        </button>
+
+        {/* Scrollable Content (always visible on desktop; visible when expanded on mobile) */}
+        <div
+          className={`flex-1 overflow-y-auto px-4 pb-4 md:pt-4 space-y-4 ${
+            mobileExpanded ? 'block border-t border-neutral-100 pt-3' : 'hidden md:block'
+          }`}
+        >
           {/* Location Search Bar (Strava pill style) */}
           <div className="relative">
             <div className="relative flex items-center">
@@ -159,11 +235,7 @@ export function RouteSidebar({
                 {results.map((feat) => (
                   <button
                     key={feat.id}
-                    onClick={() => {
-                      onSelectLocation(feat);
-                      setQuery(feat.text);
-                      setDropdownOpen(false);
-                    }}
+                    onClick={() => handleSelectLocationInternal(feat)}
                     className="w-full px-3.5 py-2.5 text-left hover:bg-[#FFF5F0] flex items-start gap-2.5 border-b last:border-b-0 border-neutral-100 cursor-pointer"
                   >
                     <MapPin className="w-4 h-4 text-[#FC4C02] shrink-0 mt-0.5" />
@@ -327,7 +399,11 @@ export function RouteSidebar({
         </div>
 
         {/* Sticky Footer CTA (Strava big orange button) */}
-        <div className="p-4 border-t border-neutral-100 bg-white rounded-b-2xl">
+        <div
+          className={`p-4 border-t border-neutral-100 bg-white md:rounded-b-2xl ${
+            mobileExpanded ? 'block' : 'hidden md:block'
+          }`}
+        >
           <button
             onClick={onExportPng}
             disabled={!canExport || isExporting}

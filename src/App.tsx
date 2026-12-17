@@ -192,7 +192,7 @@ export function App() {
   };
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-white overflow-hidden">
+    <div className="h-[100dvh] w-screen flex flex-col bg-white overflow-hidden">
       <TopNav
         hasToken={Boolean(token)}
         showTokenButton={!import.meta.env.VITE_MAPBOX_TOKEN?.trim()}
