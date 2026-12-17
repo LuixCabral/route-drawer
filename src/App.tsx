@@ -4,23 +4,19 @@ import {
   GeocodingFeature,
   RouteMetrics,
   RoutingMode,
-  SavedRoute,
   SportType,
   Waypoint,
 } from './types';
 import { totalDistanceKm } from './utils/geo';
 import { computeElevationStats, fetchElevationProfile } from './utils/elevation';
-import { fetchSnappedRoute } from './utils/mapbox';
 import { generateRouteReportPng } from './utils/exportPng';
 import { TopNav } from './components/TopNav';
 import { MapCanvas, MapCanvasHandle } from './components/MapCanvas';
 import { RouteSidebar } from './components/RouteSidebar';
 import { TokenModal } from './components/TokenModal';
 import { ExportPreviewModal } from './components/ExportPreviewModal';
-import { SavedRoutesView } from './components/SavedRoutesView';
 
 const STORAGE_TOKEN_KEY = 'route_drawer_mapbox_token';
-const STORAGE_ROUTES_KEY = 'route_drawer_saved_routes';
 
 const DEFAULT_PACE_BY_SPORT: Record<SportType, number> = {
   run: 300, // 5:00 /km
@@ -35,28 +31,17 @@ function loadInitialToken(): string {
   return localStorage.getItem(STORAGE_TOKEN_KEY) ?? '';
 }
 
-function loadSavedRoutes(): SavedRoute[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_ROUTES_KEY);
-    if (!raw) return [];
-    return JSON.parse(raw) as SavedRoute[];
-  } catch {
-    return [];
-  }
-}
-
 export function App() {
   const mapRef = useRef<MapCanvasHandle | null>(null);
 
   const [token, setToken] = useState<string>(loadInitialToken);
   const [tokenModalOpen, setTokenModalOpen] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<'map' | 'saved'>('map');
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
 
   const [routeName, setRouteName] = useState<string>('Meu Percurso de Treino');
   const [locationLabel, setLocationLabel] = useState<string>('Teresina, Piauí, Brasil');
   const [sport, setSport] = useState<SportType>('run');
-  const [routingMode, setRoutingMode] = useState<RoutingMode>('manual');
+  const [routingMode] = useState<RoutingMode>('manual');
   const [paceSecPerKm, setPaceSecPerKm] = useState<number>(DEFAULT_PACE_BY_SPORT.run);
 
   const [waypoints, setWaypoints] = useState<Waypoint[]>([]);
@@ -65,35 +50,13 @@ export function App() {
   const [elevationLoading, setElevationLoading] = useState<boolean>(false);
   const [hoveredElevPoint, setHoveredElevPoint] = useState<ElevationPoint | null>(null);
 
-  const [savedRoutes, setSavedRoutes] = useState<SavedRoute[]>(loadSavedRoutes);
-  const [justSaved, setJustSaved] = useState<boolean>(false);
-
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [exportPreviewUrl, setExportPreviewUrl] = useState<string | null>(null);
 
-  // Compute route geometry (direct manual vs Mapbox snap-to-road)
+  // Compute route geometry (manual point-to-point)
   useEffect(() => {
-    if (waypoints.length === 0) {
-      setRouteCoords([]);
-      return;
-    }
-
-    if (routingMode === 'manual' || waypoints.length < 2 || !token) {
-      setRouteCoords(waypoints.map((w) => [w.lng, w.lat]));
-      return;
-    }
-
-    const controller = new AbortController();
-    fetchSnappedRoute(waypoints, sport, token, controller.signal)
-      .then((coords) => setRouteCoords(coords))
-      .catch((err) => {
-        if ((err as Error).name !== 'AbortError') {
-          setRouteCoords(waypoints.map((w) => [w.lng, w.lat]));
-        }
-      });
-
-    return () => controller.abort();
-  }, [waypoints, routingMode, sport, token]);
+    setRouteCoords(waypoints.map((w) => [w.lng, w.lat]));
+  }, [waypoints]);
 
   // Fetch elevation profile whenever routeCoords changes (debounced)
   useEffect(() => {
@@ -209,47 +172,6 @@ export function App() {
     mapRef.current?.flyTo(feature.center[0], feature.center[1], 14);
   };
 
-  const handleSaveRoute = () => {
-    if (waypoints.length < 2) return;
-    const entry: SavedRoute = {
-      id: `${Date.now()}`,
-      name: routeName.trim() || 'Percurso de Treino',
-      locationLabel,
-      sport,
-      routingMode,
-      paceSecPerKm,
-      waypoints,
-      routeCoords,
-      distanceKm: metrics.distanceKm,
-      elevationGainM: metrics.elevationGainM,
-      createdAt: new Date().toISOString(),
-    };
-    const next = [entry, ...savedRoutes];
-    setSavedRoutes(next);
-    localStorage.setItem(STORAGE_ROUTES_KEY, JSON.stringify(next));
-    setJustSaved(true);
-    setTimeout(() => setJustSaved(false), 2200);
-  };
-
-  const handleLoadRoute = (route: SavedRoute) => {
-    setRouteName(route.name);
-    setLocationLabel(route.locationLabel);
-    setSport(route.sport);
-    setRoutingMode(route.routingMode);
-    setPaceSecPerKm(route.paceSecPerKm);
-    setWaypoints(route.waypoints);
-    setActiveTab('map');
-    setTimeout(() => {
-      mapRef.current?.fitRoute(route.routeCoords);
-    }, 120);
-  };
-
-  const handleDeleteRoute = (id: string) => {
-    const next = savedRoutes.filter((r) => r.id !== id);
-    setSavedRoutes(next);
-    localStorage.setItem(STORAGE_ROUTES_KEY, JSON.stringify(next));
-  };
-
   const handleExportPng = async () => {
     if (routeCoords.length < 2) return;
     setIsExporting(true);
@@ -272,9 +194,6 @@ export function App() {
   return (
     <div className="h-screen w-screen flex flex-col bg-white overflow-hidden">
       <TopNav
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        savedCount={savedRoutes.length}
         hasToken={Boolean(token)}
         showTokenButton={!import.meta.env.VITE_MAPBOX_TOKEN?.trim()}
         onOpenTokenModal={() => setTokenModalOpen(true)}
@@ -283,59 +202,48 @@ export function App() {
         onExportPng={handleExportPng}
       />
 
-      {activeTab === 'saved' ? (
-        <SavedRoutesView
-          routes={savedRoutes}
-          onLoadRoute={handleLoadRoute}
-          onDeleteRoute={handleDeleteRoute}
-          onBackToMap={() => setActiveTab('map')}
+      <main className="relative flex-1 flex overflow-hidden">
+        <MapCanvas
+          ref={mapRef}
+          token={token}
+          waypoints={waypoints}
+          routeCoords={routeCoords}
+          sport={sport}
+          routingMode={routingMode}
+          hoveredElevationPoint={hoveredElevPoint}
+          sidebarOpen={sidebarOpen}
+          onAddWaypoint={handleAddWaypoint}
+          onMoveWaypoint={handleMoveWaypoint}
+          onRemoveWaypoint={handleRemoveWaypoint}
+          onSportChange={handleSportChange}
+          onRoutingModeChange={() => {}}
+          onUndo={handleUndo}
+          onCloseLoop={handleCloseLoop}
+          onReverse={handleReverse}
+          onClear={handleClear}
+          onOpenTokenModal={() => setTokenModalOpen(true)}
         />
-      ) : (
-        <main className="relative flex-1 flex overflow-hidden">
-          <MapCanvas
-            ref={mapRef}
-            token={token}
-            waypoints={waypoints}
-            routeCoords={routeCoords}
-            sport={sport}
-            routingMode={routingMode}
-            hoveredElevationPoint={hoveredElevPoint}
-            sidebarOpen={sidebarOpen}
-            onAddWaypoint={handleAddWaypoint}
-            onMoveWaypoint={handleMoveWaypoint}
-            onRemoveWaypoint={handleRemoveWaypoint}
-            onSportChange={handleSportChange}
-            onRoutingModeChange={setRoutingMode}
-            onUndo={handleUndo}
-            onCloseLoop={handleCloseLoop}
-            onReverse={handleReverse}
-            onClear={handleClear}
-            onOpenTokenModal={() => setTokenModalOpen(true)}
-          />
 
-          <RouteSidebar
-            isOpen={sidebarOpen}
-            onToggleOpen={() => setSidebarOpen((v) => !v)}
-            token={token}
-            routeName={routeName}
-            onRouteNameChange={setRouteName}
-            locationLabel={locationLabel}
-            onSelectLocation={handleSelectLocation}
-            sport={sport}
-            metrics={metrics}
-            paceSecPerKm={paceSecPerKm}
-            onPaceChange={setPaceSecPerKm}
-            elevationProfile={elevationProfile}
-            elevationLoading={elevationLoading}
-            onHoverElevationPoint={setHoveredElevPoint}
-            waypointCount={waypoints.length}
-            isExporting={isExporting}
-            onExportPng={handleExportPng}
-            onSaveRoute={handleSaveRoute}
-            justSaved={justSaved}
-          />
-        </main>
-      )}
+        <RouteSidebar
+          isOpen={sidebarOpen}
+          onToggleOpen={() => setSidebarOpen((v) => !v)}
+          token={token}
+          routeName={routeName}
+          onRouteNameChange={setRouteName}
+          locationLabel={locationLabel}
+          onSelectLocation={handleSelectLocation}
+          sport={sport}
+          metrics={metrics}
+          paceSecPerKm={paceSecPerKm}
+          onPaceChange={setPaceSecPerKm}
+          elevationProfile={elevationProfile}
+          elevationLoading={elevationLoading}
+          onHoverElevationPoint={setHoveredElevPoint}
+          waypointCount={waypoints.length}
+          isExporting={isExporting}
+          onExportPng={handleExportPng}
+        />
+      </main>
 
       <TokenModal
         isOpen={tokenModalOpen}

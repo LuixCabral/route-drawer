@@ -14,12 +14,12 @@ import {
   KeyRound,
   Layers,
   LocateFixed,
+  Lock,
   Minus,
   Mountain,
   Pencil,
   Plus,
   Repeat,
-  Route,
   Trash2,
   Undo2,
 } from 'lucide-react';
@@ -497,16 +497,16 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
               <span>Manual</span>
             </button>
             <button
-              onClick={() => onRoutingModeChange('snap')}
-              className={`h-8 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
-                routingMode === 'snap'
-                  ? 'bg-[#FFF1EB] text-[#FC4C02] border border-[#FC4C02]/30'
-                  : 'text-neutral-600 hover:text-neutral-900'
-              }`}
-              title="Encaixa automaticamente nas ruas e ciclovias"
+              type="button"
+              disabled
+              className="h-8 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 text-neutral-400 bg-neutral-50 cursor-not-allowed select-none"
+              title="Seguir Ruas temporariamente bloqueado — em breve"
             >
-              <Route className="w-3.5 h-3.5" />
+              <Lock className="w-3 h-3" />
               <span>Seguir Ruas</span>
+              <span className="text-[10px] font-bold uppercase tracking-tight px-1.5 py-0.5 rounded-full bg-neutral-200/80 text-neutral-500">
+                Em breve
+              </span>
             </button>
           </div>
 

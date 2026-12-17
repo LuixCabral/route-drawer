@@ -29,20 +29,6 @@ export interface RouteMetrics {
   avgGradePercent: number;
 }
 
-export interface SavedRoute {
-  id: string;
-  name: string;
-  locationLabel: string;
-  sport: SportType;
-  routingMode: RoutingMode;
-  paceSecPerKm: number;
-  waypoints: Waypoint[];
-  routeCoords: [number, number][];
-  distanceKm: number;
-  elevationGainM: number;
-  createdAt: string;
-}
-
 export interface GeocodingFeature {
   id: string;
   place_name: string;

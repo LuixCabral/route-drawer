@@ -1,9 +1,6 @@
-import { Bookmark, Download, KeyRound, Map as MapIcon } from 'lucide-react';
+import { Download, KeyRound, Map as MapIcon } from 'lucide-react';
 
 interface TopNavProps {
-  activeTab: 'map' | 'saved';
-  onTabChange: (tab: 'map' | 'saved') => void;
-  savedCount: number;
   hasToken: boolean;
   showTokenButton: boolean;
   onOpenTokenModal: () => void;
@@ -13,9 +10,6 @@ interface TopNavProps {
 }
 
 export function TopNav({
-  activeTab,
-  onTabChange,
-  savedCount,
   hasToken,
   showTokenButton,
   onOpenTokenModal,
@@ -27,10 +21,7 @@ export function TopNav({
     <header className="h-14 bg-white border-b border-neutral-200 px-4 lg:px-6 flex items-center justify-between z-30 shrink-0">
       {/* Brand + Nav Links */}
       <div className="flex items-center gap-6 h-full">
-        <button
-          onClick={() => onTabChange('map')}
-          className="flex items-center gap-2 focus:outline-none cursor-pointer group"
-        >
+        <div className="flex items-center gap-2 select-none">
           {/* Strava-inspired geometric peak icon */}
           <svg
             width="24"
@@ -45,37 +36,13 @@ export function TopNav({
           <span className="text-[19px] font-extrabold tracking-tight text-[#FC4C02]">
             ROUTEDRAWER
           </span>
-        </button>
+        </div>
 
         <nav className="flex items-center gap-1 h-full">
-          <button
-            onClick={() => onTabChange('map')}
-            className={`h-full px-3 flex items-center gap-1.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
-              activeTab === 'map'
-                ? 'border-[#FC4C02] text-neutral-900'
-                : 'border-transparent text-neutral-600 hover:text-neutral-900'
-            }`}
-          >
+          <div className="h-full px-3 flex items-center gap-1.5 text-sm font-semibold border-b-2 border-[#FC4C02] text-neutral-900 whitespace-nowrap">
             <MapIcon className="w-4 h-4 shrink-0" />
             <span>Mapa</span>
-          </button>
-
-          <button
-            onClick={() => onTabChange('saved')}
-            className={`h-full px-3 flex items-center gap-1.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
-              activeTab === 'saved'
-                ? 'border-[#FC4C02] text-neutral-900'
-                : 'border-transparent text-neutral-600 hover:text-neutral-900'
-            }`}
-          >
-            <Bookmark className="w-4 h-4 shrink-0" />
-            <span>Meus Percursos</span>
-            {savedCount > 0 && (
-              <span className="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-neutral-100 text-neutral-700">
-                {savedCount}
-              </span>
-            )}
-          </button>
+          </div>
         </nav>
       </div>
 

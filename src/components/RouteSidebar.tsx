@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  BookmarkPlus,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -38,8 +37,6 @@ interface RouteSidebarProps {
   waypointCount: number;
   isExporting: boolean;
   onExportPng: () => void;
-  onSaveRoute: () => void;
-  justSaved: boolean;
 }
 
 const PACE_PRESETS: Record<SportType, number[]> = {
@@ -67,8 +64,6 @@ export function RouteSidebar({
   waypointCount,
   isExporting,
   onExportPng,
-  onSaveRoute,
-  justSaved,
 }: RouteSidebarProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<GeocodingFeature[]>([]);
@@ -332,7 +327,7 @@ export function RouteSidebar({
         </div>
 
         {/* Sticky Footer CTA (Strava big orange button) */}
-        <div className="p-4 border-t border-neutral-100 bg-white rounded-b-2xl space-y-2">
+        <div className="p-4 border-t border-neutral-100 bg-white rounded-b-2xl">
           <button
             onClick={onExportPng}
             disabled={!canExport || isExporting}
@@ -342,15 +337,6 @@ export function RouteSidebar({
             <span>
               {isExporting ? 'Gerando Relatório PNG...' : 'Exportar Relatório PNG'}
             </span>
-          </button>
-
-          <button
-            onClick={onSaveRoute}
-            disabled={!canExport}
-            className="w-full h-9 rounded-full bg-neutral-100 hover:bg-neutral-200/80 disabled:opacity-45 text-neutral-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed"
-          >
-            <BookmarkPlus className="w-3.5 h-3.5" />
-            <span>{justSaved ? 'Percurso salvo localmente!' : 'Salvar em Meus Percursos'}</span>
           </button>
         </div>
       </aside>
