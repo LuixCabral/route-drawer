@@ -48,25 +48,25 @@ export function TopNav({
         <nav className="flex items-center gap-1 h-full">
           <button
             onClick={() => onTabChange('map')}
-            className={`h-full px-3 flex items-center gap-1.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+            className={`h-full px-3 flex items-center gap-1.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === 'map'
                 ? 'border-[#FC4C02] text-neutral-900'
                 : 'border-transparent text-neutral-600 hover:text-neutral-900'
             }`}
           >
-            <MapIcon className="w-4 h-4" />
+            <MapIcon className="w-4 h-4 shrink-0" />
             <span>Mapa</span>
           </button>
 
           <button
             onClick={() => onTabChange('saved')}
-            className={`h-full px-3 flex items-center gap-1.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+            className={`h-full px-3 flex items-center gap-1.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === 'saved'
                 ? 'border-[#FC4C02] text-neutral-900'
                 : 'border-transparent text-neutral-600 hover:text-neutral-900'
             }`}
           >
-            <Bookmark className="w-4 h-4" />
+            <Bookmark className="w-4 h-4 shrink-0" />
             <span>Meus Percursos</span>
             {savedCount > 0 && (
               <span className="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-neutral-100 text-neutral-700">
@@ -78,10 +78,10 @@ export function TopNav({
       </div>
 
       {/* Right Actions */}
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2.5 shrink-0">
         <button
           onClick={onOpenTokenModal}
-          className={`h-9 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition-colors cursor-pointer ${
+          className={`h-9 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap ${
             hasToken
               ? 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
               : 'border-[#FC4C02]/40 bg-[#FFF5F0] text-[#FC4C02] hover:bg-[#FFE9DF]'
@@ -89,12 +89,12 @@ export function TopNav({
           title="Configurar Mapbox Access Token"
         >
           <span
-            className={`w-2 h-2 rounded-full ${
+            className={`w-2 h-2 rounded-full shrink-0 ${
               hasToken ? 'bg-emerald-500' : 'bg-[#FC4C02] animate-pulse'
             }`}
           />
-          <KeyRound className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">
+          <KeyRound className="w-3.5 h-3.5 shrink-0" />
+          <span className="hidden md:inline">
             {hasToken ? 'Mapbox Ativo' : 'Configurar Token'}
           </span>
         </button>
@@ -102,9 +102,9 @@ export function TopNav({
         <button
           onClick={onExportPng}
           disabled={!canExport || isExporting}
-          className="h-9 px-4 rounded-lg bg-[#FC4C02] hover:bg-[#E34402] disabled:bg-neutral-200 disabled:text-neutral-400 text-white text-sm font-semibold flex items-center gap-2 shadow-xs transition-colors cursor-pointer disabled:cursor-not-allowed"
+          className="h-9 px-4 rounded-lg bg-[#FC4C02] hover:bg-[#E34402] disabled:bg-neutral-200 disabled:text-neutral-400 text-white text-sm font-semibold flex items-center gap-2 shadow-xs transition-colors cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
         >
-          <Download className="w-4 h-4" />
+          <Download className="w-4 h-4 shrink-0" />
           <span>{isExporting ? 'Gerando...' : 'Exportar PNG'}</span>
         </button>
       </div>

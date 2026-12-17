@@ -419,7 +419,11 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
 
         {/* Missing Token / Error Overlay */}
         {(!token || mapError) && (
-          <div className="absolute inset-0 z-20 bg-neutral-900/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div
+            className={`absolute inset-0 z-25 bg-neutral-900/45 backdrop-blur-[2px] flex items-center justify-center p-4 transition-all duration-200 ${
+              sidebarOpen ? 'lg:pl-[388px]' : ''
+            }`}
+          >
             <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 text-center border border-neutral-200">
               <div className="w-12 h-12 rounded-2xl bg-[#FFF1EB] text-[#FC4C02] flex items-center justify-center mx-auto mb-3">
                 <KeyRound className="w-6 h-6" />

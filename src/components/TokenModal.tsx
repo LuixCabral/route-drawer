@@ -25,7 +25,12 @@ export function TokenModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-neutral-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Configurar Mapbox Access Token"
+      className="fixed inset-0 z-50 bg-neutral-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+    >
       <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-neutral-200 overflow-hidden">
         <div className="px-5 py-4 border-b border-neutral-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -38,6 +43,7 @@ export function TokenModal({
           </div>
           <button
             onClick={onClose}
+            aria-label="Fechar modal"
             className="text-neutral-400 hover:text-neutral-700 cursor-pointer"
           >
             <X className="w-5 h-5" />
