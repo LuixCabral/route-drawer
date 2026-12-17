@@ -5,6 +5,7 @@ interface TopNavProps {
   onTabChange: (tab: 'map' | 'saved') => void;
   savedCount: number;
   hasToken: boolean;
+  showTokenButton: boolean;
   onOpenTokenModal: () => void;
   canExport: boolean;
   isExporting: boolean;
@@ -16,6 +17,7 @@ export function TopNav({
   onTabChange,
   savedCount,
   hasToken,
+  showTokenButton,
   onOpenTokenModal,
   canExport,
   isExporting,
@@ -79,25 +81,27 @@ export function TopNav({
 
       {/* Right Actions */}
       <div className="flex items-center gap-2.5 shrink-0">
-        <button
-          onClick={onOpenTokenModal}
-          className={`h-9 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap ${
-            hasToken
-              ? 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
-              : 'border-[#FC4C02]/40 bg-[#FFF5F0] text-[#FC4C02] hover:bg-[#FFE9DF]'
-          }`}
-          title="Configurar Mapbox Access Token"
-        >
-          <span
-            className={`w-2 h-2 rounded-full shrink-0 ${
-              hasToken ? 'bg-emerald-500' : 'bg-[#FC4C02] animate-pulse'
+        {showTokenButton && (
+          <button
+            onClick={onOpenTokenModal}
+            className={`h-9 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap ${
+              hasToken
+                ? 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
+                : 'border-[#FC4C02]/40 bg-[#FFF5F0] text-[#FC4C02] hover:bg-[#FFE9DF]'
             }`}
-          />
-          <KeyRound className="w-3.5 h-3.5 shrink-0" />
-          <span className="hidden md:inline">
-            {hasToken ? 'Mapbox Ativo' : 'Configurar Token'}
-          </span>
-        </button>
+            title="Configurar Mapbox Access Token"
+          >
+            <span
+              className={`w-2 h-2 rounded-full shrink-0 ${
+                hasToken ? 'bg-emerald-500' : 'bg-[#FC4C02] animate-pulse'
+              }`}
+            />
+            <KeyRound className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden md:inline">
+              {hasToken ? 'Mapbox Ativo' : 'Configurar Token'}
+            </span>
+          </button>
+        )}
 
         <button
           onClick={onExportPng}

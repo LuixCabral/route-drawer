@@ -276,6 +276,7 @@ export function App() {
         onTabChange={setActiveTab}
         savedCount={savedRoutes.length}
         hasToken={Boolean(token)}
+        showTokenButton={!import.meta.env.VITE_MAPBOX_TOKEN?.trim()}
         onOpenTokenModal={() => setTokenModalOpen(true)}
         canExport={waypoints.length >= 2}
         isExporting={isExporting}
