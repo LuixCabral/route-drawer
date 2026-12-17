@@ -208,7 +208,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
       const map = new mapboxgl.Map({
         container: containerRef.current,
         style: MAPBOX_STYLES[mapStyle].url,
-        center: [-46.6565, -23.5874], // Ibirapuera / São Paulo default
+        center: [-42.7966, -5.075], // Teresina, Piauí (Av. Raul Lopes / Ponte Estaiada)
         zoom: 13.5,
         preserveDrawingBuffer: true, // Required for PNG export
         attributionControl: true,

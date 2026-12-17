@@ -54,7 +54,7 @@ export function App() {
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
 
   const [routeName, setRouteName] = useState<string>('Meu Percurso de Treino');
-  const [locationLabel, setLocationLabel] = useState<string>('São Paulo, Brasil');
+  const [locationLabel, setLocationLabel] = useState<string>('Teresina, Piauí, Brasil');
   const [sport, setSport] = useState<SportType>('run');
   const [routingMode, setRoutingMode] = useState<RoutingMode>('manual');
   const [paceSecPerKm, setPaceSecPerKm] = useState<number>(DEFAULT_PACE_BY_SPORT.run);
